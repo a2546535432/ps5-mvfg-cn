@@ -24,6 +24,11 @@ CN = ''
 cn_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'menu_cn_chars.txt')
 if os.path.exists(cn_file):
     CN = open(cn_file, encoding='utf-8').read()
+# extra glyphs used by player XML patches (names/notes are read at runtime and shown on page 3)
+XMLCN = ''
+xml_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'menu_xml_chars.txt')
+if os.path.exists(xml_file):
+    XMLCN = open(xml_file, encoding='utf-8').read()
 BOLD_FACES = {'MF_TITLE', 'MF_SUB', 'MF_STAT', 'MF_ROWB', 'MF_PILL', 'MF_CHEV', 'MF_FOOT'}
 
 ASCII = ''.join(chr(c) for c in range(32, 127))
@@ -48,6 +53,10 @@ FACES = [
 # Chinese glyphs for every text face (the icon / chevron / sparkle faces keep their symbol set)
 if CN:
     FACES = [(name, ttf, px, chars + CN if name not in ('MF_ICON', 'MF_CHEV', 'MF_SPARK') else chars)
+             for name, ttf, px, chars in FACES]
+if XMLCN:
+    # XML patch labels use MF_ROW/MF_ROWB, their notes use MF_HELP; no need to duplicate them in every face.
+    FACES = [(name, ttf, px, chars + XMLCN if name in ('MF_ROW', 'MF_ROWB', 'MF_HELP') else chars)
              for name, ttf, px, chars in FACES]
 
 glyphs, bits = [], bytearray()
