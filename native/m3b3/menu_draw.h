@@ -170,7 +170,7 @@ static const char *const MD_UPS_NAMES[UPS_COUNT] = {"关闭", "GAME TAA", "PSSR"
 static const char *const MD_UPS_HELP[UPS_COUNT] = {
     "游戏自带放大器，未做任何改动。\n除非开启“重启后保留”，否则每次启动都从这里开始。",
     "游戏自带 TAA 从下方渲染分辨率放大，直到游戏关闭。\n关闭：立即原生分辨率。",
-    "PSSR 在此 PS5 Pro 上保持开启（/data/ps5-fg/switches/keep-pssr）。\n仅显示，无法在此修改。"};
+    "PSSR 在此 PS5 Pro 上保持开启（开关 keep-pssr）。\n仅显示，无法在此修改。"};
 /* a Pro's Upscaler row (IT_TAAMODE shown as "放大器"): PSSR 35%, PSSR 50%, GAME TAA or PSSR NATIVE (TEST 5I), changed
  * at the next launch; [picked][running now] */
 static const char *const MD_UPS_PRO_NEXT_HELP[4][4] = {
