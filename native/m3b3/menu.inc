@@ -16,7 +16,7 @@
  * blur, HUD, Scene changes, Character guard, LSFG flow scale) - never the overlay, skip intro or the XML patches. Four
  * are built in and worked out for this console and screen (AUTO, SHARP, CLEAN UI, LIGHT); the players' own are .txt
  * files of key=value lines in /data/ps5-fg/presets/ (listed by the payload at launch in /data/ps5-fg/logs/ps5-fg-preset-list.txt -
- * the module cannot list a folder), and "Save as preset" writes one. The row shows the preset the rows match: CUSTOM
+ * the module cannot list a folder), and "保存为预设" writes one. The row shows the preset the rows match: CUSTOM
  * when they match none, STOCK at the shipped defaults.
  * Drawing: a low-priority thread renders the menu when something on it changes (md_render, ~20-40 ms) and converts it
  * into the display format (md_convert) in one of two buffers; the present thread blends the finished one into every
@@ -184,7 +184,7 @@ static bool menu_screen_120(void)
  * (menu_read_switches); the pad hook only moves pointers (mx_build_rows, mx_pad). ---- */
 #define MX_LIST "/data/ps5-fg/logs/ps5-fg-xml-list.txt"
 #define MX_MAX 64
-#define MX_FIT 7 /* entries on one screen; more than that: MX_PER a screen and "More patches" */
+#define MX_FIT 7 /* entries on one screen; more than that: MX_PER a screen and "更多补丁" */
 #define MX_PER 6
 struct mx_entry
 {
@@ -197,8 +197,8 @@ static mx_entry g_mx[MX_MAX];
 static int g_mx_n = 0;
 static volatile int g_mx_on[MX_MAX] = {};
 static volatile int g_mx_off = 0; /* the first entry on the screen */
-static const char *const MX_ONOFF[4] = {"OFF", "ON", "", ""};
-static const char *const MX_NA[4] = {"UNAVAILABLE", "", "", ""};
+static const char *const MX_ONOFF[4] = {"关闭", "开启", "", ""};
+static const char *const MX_NA[4] = {"不可用", "", "", ""};
 static const char *const MX_NONE[4] = {"", "", "", ""};
 
 static int mx_shown(void)
@@ -219,8 +219,8 @@ static void mx_build_rows(void)
 {
     int r = 0;
     if (!g_mx_n)
-        mx_row(r++, "◈", "No XML patches found", 0, MX_NONE,
-               "Put .xml files in /data/ps5-fg/patches/ (or use the PS\nPatch System's file), then launch the game again.",
+        mx_row(r++, "◈", "未找到 XML 补丁", 0, MX_NONE,
+               "把 .xml 文件放到 /data/ps5-fg/patches/（或使用 PS\n补丁系统的文件），然后重新启动游戏。",
                true);
     const int shown = mx_shown();
     for (int i = 0; i < shown; i++)
@@ -231,7 +231,7 @@ static void mx_build_rows(void)
                false);
     }
     if (g_mx_n > MX_FIT)
-        mx_row(r++, "↻", "More patches", 0, MX_NONE, "The next patches in the list.\nCircle goes back.", false);
+        mx_row(r++, "↻", "更多补丁", 0, MX_NONE, "列表中的下一批补丁。\n圆圈键返回。", false);
     g_md_xcount = r;
 }
 /* the value page 3's row i shows */
@@ -251,13 +251,13 @@ static int mx_count_on(void)
 static void mx_state_line(char *s, size_t n, const char *state, const char *detail, bool on)
 {
     if (strcmp(state, "na") == 0)
-        snprintf(s, n, "Cannot be used: %s", detail[0] ? detail : "see ps5-fg-loader.txt");
+        snprintf(s, n, "无法使用：%s", detail[0] ? detail : "请查看 ps5-fg-loader.txt");
     else if (strcmp(state, "applied") == 0 || strcmp(state, "already") == 0)
-        snprintf(s, n, on ? "Applied at this launch." : "Switched off: gone at the next launch.");
+        snprintf(s, n, on ? "已在本次启动时应用。" : "已关闭：下次启动后失效。");
     else if (strcmp(state, "skipped") == 0)
-        snprintf(s, n, on ? "Not applied at this launch: %s" : "Switched off (it was not applied: %s)", detail);
+        snprintf(s, n, on ? "本次启动未应用：%s" : "已关闭（此前未应用：%s）", detail);
     else
-        snprintf(s, n, on ? "Switched on: applies at the next launch." : "Off. ON applies it at the next launch.");
+        snprintf(s, n, on ? "已开启：下次启动生效。" : "关闭。开启后下次启动生效。");
 }
 /* a small file, whole (the worker); its length, -1 when it cannot be opened */
 static ssize_t menu_read_file(const char *path, char *buf, size_t cap)
@@ -310,7 +310,7 @@ static void mx_load(void)
         if (f[4][0])
             snprintf(l1, sizeof(l1), "%s", f[4]);
         else
-            snprintf(l1, sizeof(l1), "From %s.", f[2]);
+            snprintf(l1, sizeof(l1), "来自 %s。", f[2]);
         const char *a = md_fit(MF_HELP, l1, hw, c1, sizeof(c1));
         for (int v = 0; v < 2; v++)
         {
@@ -349,7 +349,7 @@ static void mx_pad(int s, uint32_t pressed)
     {
         g_mx_off = g_mx_off + MX_PER < g_mx_n ? g_mx_off + MX_PER : 0;
         mx_build_rows();
-        g_menu_sel = mx_shown(); /* still on "More patches" */
+        g_menu_sel = mx_shown(); /* still on "更多补丁" */
         g_menu_change++;
     }
 }
@@ -396,7 +396,7 @@ static uint32_t g_mp_save_done = 0;
 static char g_mp_help[2][400];
 static int g_mp_help_i = 0;
 static char g_mp_save_help[240] =
-    "Saves these settings as a .txt file in /data/ps5-fg/switches/\npresets/: it joins the Preset row. Share it with others.";
+    "把这些设置保存为 /data/ps5-fg/switches/presets/\n下的 .txt 文件，它将出现在“预设”行中。可分享给他人。";
 /* the keys of a preset file, and the values each one takes (in the row's order) */
 struct mp_key
 {
@@ -424,7 +424,7 @@ static const mp_key MP_KEYS[] = {
 /* the built-in presets, worked out for this console, screen and output (memory only) */
 static void mp_builtin(int k, mp_preset &p)
 {
-    static const char *const NAMES[MPK_USER] = {"AUTO", "QUALITY", "BALANCED", "PERFORMANCE"};
+    static const char *const NAMES[MPK_USER] = {"自动", "画质", "均衡", "性能"};
     const int kind = mp_kind(k);
     const bool pro = g_menu_model == 2, hdr = menu_hdr_now();
     snprintf(p.name, sizeof(p.name), "%s", NAMES[kind < MPK_USER ? kind : MPK_AUTO]);
@@ -538,13 +538,13 @@ static void mp_summary(char *s, size_t n, const mp_preset &p)
     if ((v = mp_val(p, IT_GEN)) >= 0)
         add("", mp_vname(IT_GEN, v));
     if ((v = mp_val(p, IT_RCAS)) >= 0)
-        add("sharp ", mp_vname(IT_RCAS, v));
+        add("锐度 ", mp_vname(IT_RCAS, v));
     if ((v = mp_val(p, IT_COLOR)) > 0)
-        add("color ", mp_vname(IT_COLOR, v));
+        add("色彩 ", mp_vname(IT_COLOR, v));
     if ((v = mp_val(p, IT_FLOW)) > 0)
-        add("flow ", mp_vname(IT_FLOW, v));
+        add("光流 ", mp_vname(IT_FLOW, v));
     if ((v = mp_val(p, IT_BLUR)) >= 0)
-        add("blur ", mp_vname(IT_BLUR, v));
+        add("模糊 ", mp_vname(IT_BLUR, v));
 }
 /* the Preset row's help for what it shows (two buffers: the menu thread may be drawing the other) */
 static const char *mp_make_help(int shown, bool stock)
@@ -555,29 +555,29 @@ static const char *mp_make_help(int shown, bool stock)
     const int kind = shown >= 0 ? mp_kind(shown) : -1;
     const bool pro = g_menu_model == 2;
     if (kind == MPK_AUTO)
-        snprintf(l1, sizeof(l1), "Recommended for this %s and %s:",
-                 pro ? "PS5 Pro" : g_menu_model == 1 ? "base PS5" : "console",
-                 menu_screen_120() ? "its 120 Hz screen" : "a 60 Hz screen");
+        snprintf(l1, sizeof(l1), "推荐用于这台 %s 和 %s：",
+                 pro ? "PS5 Pro" : g_menu_model == 1 ? "基础版 PS5" : "主机",
+                 menu_screen_120() ? "其 120 Hz 屏幕" : "60 Hz 屏幕");
     else if (kind == MPK_QUALITY) /* TEST 5K: the Upscaling part first, the frame generation in the line below */
-        snprintf(l1, sizeof(l1), "Best picture: PRO graphics, PSSR NATIVE (next launch):");
+        snprintf(l1, sizeof(l1), "最佳画质：Pro 画质 + PSSR 原生（下次启动）：");
     else if (kind == MPK_BALANCED)
-        snprintf(l1, sizeof(l1), pro ? "PS5 PRO graphics, PSSR 35%% (next launch):"
-                                     : "The game’s own 1440p, Upscaler OFF (at once):");
+        snprintf(l1, sizeof(l1), pro ? "PS5 Pro 画质 + PSSR 35%%（下次启动）："
+                                     : "游戏自身 1440p，放大器关闭（立即生效）：");
     else if (kind == MPK_PERF)
-        snprintf(l1, sizeof(l1), pro ? "Most headroom: PS5 graphics, PSSR 35%% (next launch):"
-                                     : "Most headroom: GAME TAA 1080p → 1440p (at once):");
+        snprintf(l1, sizeof(l1), pro ? "最大余量：PS5 画质 + PSSR 35%%（下次启动）："
+                                     : "最大余量：游戏 TAA 1080p → 1440p（立即生效）：");
     else if (shown >= 0)
-        snprintf(l1, sizeof(l1), "Yours, from /data/ps5-fg/presets/%s:", g_mp[shown].file);
+        snprintf(l1, sizeof(l1), "你的预设，来自 /data/ps5-fg/presets/%s：", g_mp[shown].file);
     else if (stock)
-        snprintf(l1, sizeof(l1), "The shipped defaults: nothing set yet. AUTO is the");
+        snprintf(l1, sizeof(l1), "出厂默认：尚未设置任何选项。“自动”是");
     else
-        snprintf(l1, sizeof(l1), "Your own mix. Left / right picks a preset (presets");
+        snprintf(l1, sizeof(l1), "你自己的组合。左右键选择预设（预设");
     if (shown >= 0)
-        snprintf(l2, sizeof(l2), "Sets %s", sum);
+        snprintf(l2, sizeof(l2), "设置 %s", sum);
     else if (stock)
-        snprintf(l2, sizeof(l2), "recommended setup for this console and screen.");
+        snprintf(l2, sizeof(l2), "针对这台主机和屏幕的推荐配置。");
     else
-        snprintf(l2, sizeof(l2), "leave the overlay, skip intro and XML patches alone).");
+        snprintf(l2, sizeof(l2), "不会改动叠加显示、跳过开场和 XML 补丁）。");
     const float hw = (float)(MD_W - 2 * MD_L);
     g_mp_help_i ^= 1;
     char *h = g_mp_help[g_mp_help_i];
@@ -695,28 +695,28 @@ static void menu_ups_helps(int ups, bool greyed, const char **ups_help, const ch
     const int st = menu_ups_state();
     char now[96] = "";
     if (known && sz[0] == sz[2] && sz[1] == sz[3])
-        snprintf(now, sizeof(now), "Now: %ux%u, no upscaling.%s", sz[0], sz[1], st == 1 ? " Switching..." : "");
+        snprintf(now, sizeof(now), "当前：%ux%u，未放大。%s", sz[0], sz[1], st == 1 ? " 切换中..." : "");
     else if (known)
-        snprintf(now, sizeof(now), "Now: %ux%u → %ux%u.%s", sz[0], sz[1], sz[2], sz[3],
-                 st == 1 ? " Switching..." : "");
+        snprintf(now, sizeof(now), "当前：%ux%u → %ux%u。%s", sz[0], sz[1], sz[2], sz[3],
+                 st == 1 ? " 切换中..." : "");
     const char *l1;
     if (greyed)
-        l1 = menu_ul_ready() ? "Needs the game's own 1440p launch: restart the game."
-                             : "Not available yet: the game’s upscaler is not hooked.";
+        l1 = menu_ul_ready() ? "需要游戏以自身 1440p 启动：请重启游戏。"
+                             : "尚不可用：未挂钩游戏放大器。";
     else if (st == 2)
-        l1 = ups == UPS_TAA ? "Applies at the game’s next reset, or a restart."
-                            : "OFF applies at the game’s next reset, or a restart.";
+        l1 = ups == UPS_TAA ? "游戏下次重置或重启后生效。"
+                            : "关闭在游戏下次重置或重启后生效。";
     else
-        l1 = ups == UPS_TAA ? "The game’s own TAA upscales from the render below."
-                            : "The game’s upscaler as shipped, nothing changed in it.";
-    const char *l2 = known ? now : ups == UPS_TAA ? "OFF: native at once." : "Every launch starts here (native 1440p).";
+        l1 = ups == UPS_TAA ? "游戏自身 TAA 从下方渲染分辨率放大。"
+                            : "游戏自带放大器，未做任何改动。";
+    const char *l2 = known ? now : ups == UPS_TAA ? "关闭：立即原生分辨率。" : "每次启动都从这里开始（原生 1440p）。";
     g_ups_help_i ^= 1;
     char *u = g_ups_help[0][g_ups_help_i], *r = g_ups_help[1][g_ups_help_i];
     snprintf(u, sizeof(g_ups_help[0][0]), "%s\n%s", l1, l2);
     *ups_help = u;
     if (known)
     {
-        snprintf(r, sizeof(g_ups_help[0][0]), "Below the output: more fps, a softer picture.\n%s", now);
+        snprintf(r, sizeof(g_ups_help[0][0]), "低于输出分辨率：帧数更高，画面稍软。\n%s", now);
         *render_help = r;
     }
 }
@@ -751,7 +751,7 @@ static void menu_refresh(void)
     s.npresets = n;
     for (int k = 0; k < n && k < MD_MAX_VALS - 1; k++)
         s.preset_names[k] = g_mp[k].name;
-    s.preset_names[n < MD_MAX_VALS - 1 ? n : MD_MAX_VALS - 1] = is_stock ? "STOCK" : "CUSTOM";
+    s.preset_names[n < MD_MAX_VALS - 1 ? n : MD_MAX_VALS - 1] = is_stock ? "默认" : "自定义";
     s.preset_help = mp_make_help(shown, is_stock);
     s.save_help = g_mp_save_help;
     s.out_now = out_now;
@@ -881,7 +881,7 @@ static bool mp_parse(const char *file, mp_preset &p)
         set++;
     }
     if (!p.name[0])
-        snprintf(p.name, sizeof(p.name), "PRESET");
+        snprintf(p.name, sizeof(p.name), "预设");
     return set > 0;
 }
 /* the players' presets, from the list the payload wrote at launch (the worker) */
@@ -904,7 +904,7 @@ static void mp_load_user(void)
     flog("/data/ps5-fg/logs/ps5-worker.txt", "presets: %d of yours from %s\n", n - g_mp_nb,
          got >= 0 ? MP_LIST : "nowhere (no list: the payload writes it at launch)");
 }
-/* "Save as preset" (the worker): the rows a preset sets, to MP_DIR/my-preset-<n>.txt, and into the list at once */
+/* "保存为预设" (the worker): the rows a preset sets, to MP_DIR/my-preset-<n>.txt, and into the list at once */
 static void mp_save(void)
 {
     if (g_mp_n >= g_mp_nb + MP_USER_MAX)
@@ -1796,13 +1796,13 @@ static void stats_sample(md_stats_view &v)
     v.lag_ms = g_lat_recent_ms;
     v.shown_ms = g_lat_screen_ms;
     v.cpu_c = v.gpu_c = v.cpu_pct = v.gpu_mhz = v.fan_pct = v.power_w = -1;
-    char why[256] = "from the auto-launcher's readings";
+    char why[256] = "来自自动启动器的读数";
     if (!stats_from_file(v))
     {
         if (!g_ms_inproc_dead)
             stats_inproc(v, why, sizeof(why));
         else
-            snprintf(why, sizeof(why), "no readings: the game process may not read the sensors, and no auto-launcher "
+            snprintf(why, sizeof(why), "无读数：游戏进程可能无法读取传感器，且没有自动启动器"
                                        "is writing %s", SENSORS_PATH);
     }
     if (++g_ms_samples == 3 || g_ms_samples % 600 == 0) /* at the start, then every ~10 min */
@@ -1825,7 +1825,7 @@ static void *menu_thread(void *arg)
             if (!t_start)
             {
                 t_start = tsc();
-                menu_note("FRAME GEN STARTING", "PLEASE WAIT", 45000);
+                menu_note("帧生成启动中", "请稍候", 45000);
             }
             /* the second reading with generated frames: the first one covers part of the start (35 / 101 at 40 / 120) */
             static uint32_t on_seq = 0;
@@ -1834,17 +1834,17 @@ static void *menu_thread(void *arg)
             if (!said_on && g_mstat_gen > 0 && on_seq && g_mstat_seq != on_seq)
             {
                 char l2[40];
-                snprintf(l2, sizeof(l2), "%d REAL  %d TOTAL", (int)g_mstat_real, (int)g_mstat_real + (int)g_mstat_gen);
-                menu_note("FRAME GEN ON", l2, 10000);
+                snprintf(l2, sizeof(l2), "%d 真实帧  %d 总帧数", (int)g_mstat_real, (int)g_mstat_real + (int)g_mstat_gen);
+                menu_note("帧生成已开启", l2, 10000);
                 said_on = 1;
             }
             const int ul = menu_ups_state();
             if (ul == 1 && ul_was != 1)
-                menu_note("APPLYING CHANGES", "A SHORT HITCH", 60000);
+                menu_note("正在应用更改", "会短暂卡顿", 60000);
             else if (ul == 0 && ul_was == 1)
-                menu_note("RESOLUTION APPLIED", "", 3000);
+                menu_note("分辨率已应用", "", 3000);
             else if (ul == 2 && ul_was == 1)
-                menu_note("CHANGE NOT APPLIED", "RESTART THE GAME", 6000);
+                menu_note("更改未应用", "请重启游戏", 6000);
             ul_was = ul;
         }
         fm_update(menu_hdr_now()); /* the FM radio mod's picture, converted when it changes (fmradio.inc) */
@@ -2045,7 +2045,7 @@ static void menu_frame_copy(void *dst, const void *src, size_t bytes, bool gpu_s
  * banner shows them) */
 static void menu_status(uint64_t real_flips, uint64_t gen_shown)
 {
-    if (!g_menu_open && !menu_ovl_on() && !menu_note_on()) /* the banner needs them too: "FRAME GEN ON" waits for them */
+    if (!g_menu_open && !menu_ovl_on() && !menu_note_on()) /* the banner needs them too: "帧生成已开启" waits for them */
     {
         g_mstat_t = 0;
         g_mstat_real = g_mstat_gen = -1;
@@ -2124,7 +2124,7 @@ static void menu_install(void)
     menu_refresh();
     mpad_unlock();
     flog("/data/ps5-fg/logs/ps5-worker.txt", "menu: presets for a %s (direct memory %lld MiB), 120 Hz screen %s - shows %s\n",
-         g_menu_model == 2 ? "PS5 Pro" : g_menu_model == 1 ? "base PS5" : "console not known",
+         g_menu_model == 2 ? "PS5 Pro" : g_menu_model == 1 ? "基础版 PS5" : "console not known",
          (long long)g_menu_dms_mib, g_hz_offered > 0 ? "yes" : g_hz_offered == 0 ? "no" : "not asked yet",
          g_ival[IT_PRESET] < g_mp_n ? g_mp[g_ival[IT_PRESET]].name : "CUSTOM / STOCK");
     md_init_tiling();

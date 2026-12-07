@@ -60,11 +60,11 @@ enum
     IT_GUARD,
     IT_FLOW,
     IT_LSFGHDR,
-    IT_SAVE,    /* "Save as preset" */
+    IT_SAVE,    /* "保存为预设" */
     IT_OVERLAY, /* game patches */
     IT_BLUR,
     IT_SKIPINTRO,
-    IT_WEATHER, /* "Dynamic weather" (HSgod's weather_fix, next launch) */
+    IT_WEATHER, /* "动态天气" (HSgod's weather_fix, next launch) */
     IT_RES,     /* the game's launch render resolution: no row since 2026-12-04 (RENDER RESOLUTION, live) */
     IT_AUTO,    /* the auto-launcher arms the launches (native/auto, #124) */
     IT_XML,     /* -> the players' own XML patches */
@@ -166,38 +166,38 @@ enum
     UPS_COUNT
 };
 #define MD_UPS_PICK 2
-static const char *const MD_UPS_NAMES[UPS_COUNT] = {"OFF", "GAME TAA", "PSSR"};
+static const char *const MD_UPS_NAMES[UPS_COUNT] = {"关闭", "GAME TAA", "PSSR"};
 static const char *const MD_UPS_HELP[UPS_COUNT] = {
-    "The game’s upscaler as shipped, nothing changed in it.\nEach launch starts here unless Keep after restart is ON.",
-    "The game’s own TAA upscales from the render resolution\nbelow, until the game closes. OFF: native at once.",
-    "PSSR, kept on this PS5 Pro (/data/ps5-fg/switches/keep-pssr).\nShown only: it cannot be changed here."};
-/* a Pro's Upscaler row (IT_TAAMODE shown as "Upscaler"): PSSR 35%, PSSR 50%, GAME TAA or PSSR NATIVE (TEST 5I), changed
+    "游戏自带放大器，未做任何改动。\n除非开启“重启后保留”，否则每次启动都从这里开始。",
+    "游戏自带 TAA 从下方渲染分辨率放大，直到游戏关闭。\n关闭：立即原生分辨率。",
+    "PSSR 在此 PS5 Pro 上保持开启（/data/ps5-fg/switches/keep-pssr）。\n仅显示，无法在此修改。"};
+/* a Pro's Upscaler row (IT_TAAMODE shown as "放大器"): PSSR 35%, PSSR 50%, GAME TAA or PSSR NATIVE (TEST 5I), changed
  * at the next launch; [picked][running now] */
 static const char *const MD_UPS_PRO_NEXT_HELP[4][4] = {
-    {nullptr, "PSSR 35% at the next launch: restart the game to apply.\nPSSR 50% runs until then.",
-     "PSSR 35% at the next launch: restart the game to apply.\nGAME TAA runs until then.",
-     "PSSR 35% at the next launch: restart the game to apply.\nPSSR NATIVE runs until then."},
-    {"PSSR 50% at the next launch: restart the game to apply.\nPSSR 35% runs until then.", nullptr,
-     "PSSR 50% at the next launch: restart the game to apply.\nGAME TAA runs until then.",
-     "PSSR 50% at the next launch: restart the game to apply.\nPSSR NATIVE runs until then."},
-    {"GAME TAA at the next launch: restart the game to apply.\nPSSR 35% runs until then.",
-     "GAME TAA at the next launch: restart the game to apply.\nPSSR 50% runs until then.", nullptr,
-     "GAME TAA at the next launch: restart the game to apply.\nPSSR NATIVE runs until then."},
-    {"PSSR NATIVE at the next launch: restart the game to apply.\nPSSR 35% runs until then.",
-     "PSSR NATIVE at the next launch: restart the game to apply.\nPSSR 50% runs until then.",
-     "PSSR NATIVE at the next launch: restart the game to apply.\nGAME TAA runs until then.", nullptr}};
+    {nullptr, "下次启动使用 PSSR 35%：重启游戏生效。\n在此之前运行 PSSR 50%。",
+     "下次启动使用 PSSR 35%：重启游戏生效。\n在此之前运行游戏 TAA。",
+     "下次启动使用 PSSR 35%：重启游戏生效。\n在此之前运行 PSSR 原生。"},
+    {"下次启动使用 PSSR 50%：重启游戏生效。\n在此之前运行 PSSR 35%。", nullptr,
+     "下次启动使用 PSSR 50%：重启游戏生效。\n在此之前运行游戏 TAA。",
+     "下次启动使用 PSSR 50%：重启游戏生效。\n在此之前运行 PSSR 原生。"},
+    {"下次启动使用游戏 TAA：重启游戏生效。\n在此之前运行 PSSR 35%。",
+     "下次启动使用游戏 TAA：重启游戏生效。\n在此之前运行 PSSR 50%。", nullptr,
+     "下次启动使用游戏 TAA：重启游戏生效。\n在此之前运行 PSSR 原生。"},
+    {"下次启动使用 PSSR 原生：重启游戏生效。\n在此之前运行 PSSR 35%。",
+     "下次启动使用 PSSR 原生：重启游戏生效。\n在此之前运行 PSSR 50%。",
+     "下次启动使用 PSSR 原生：重启游戏生效。\n在此之前运行游戏 TAA。", nullptr}};
 /* the Render resolution row while a Pro runs PSSR (35 % / 50 %) */
 static const char *const MD_RENDER_PSSR_PRO_HELP =
-    "PSSR 35% renders at its own 1344x756. Pick GAME TAA\nabove (next launch) to change the render resolution.";
+    "PSSR 35% 以 1344x756 渲染。在上方选择游戏 TAA\n（下次启动）可更改渲染分辨率。";
 static const char *const MD_RENDER_PSSR50_PRO_HELP =
-    "PSSR 50% renders at its own 1920x1080. Pick GAME TAA\nabove (next launch) to change the render resolution.";
+    "PSSR 50% 以 1920x1080 渲染。在上方选择游戏 TAA\n（下次启动）可更改渲染分辨率。";
 static const char *const MD_RENDER_PSSRNAT_PRO_HELP =
-    "PSSR NATIVE renders at the game’s own size. Pick GAME TAA\nabove (next launch) to change the render resolution.";
+    "PSSR 原生以游戏自身尺寸渲染。在上方选择游戏 TAA\n（下次启动）可更改渲染分辨率。";
 /* OFF picked while a lower render runs and the game's reset did not take the launch render back */
 static const char *const MD_UPS_STUCK_HELP =
-    "OFF at the next launch: the render could not go back\nwhile the game runs. Restart the game to apply.";
+    "下次启动关闭：游戏运行中无法还原渲染分辨率。\n重启游戏生效。";
 static const char *const MD_RENDER_OFF_HELP =
-    "Upscaler OFF: the game renders as it launched. Pick\nGAME TAA above to change the render resolution.";
+    "放大器关闭：游戏按启动时的分辨率渲染。\n在上方选择游戏 TAA 可更改渲染分辨率。";
 #define MD_PAGES 5     /* 0 main, 1 tuning, 2 game patches, 3 your XML patches, 4 upscaling */
 #define MD_MAX_ITEMS 9 /* rows on a page, at most (game patches) */
 #define MD_MAX_VALS 16
@@ -210,109 +210,109 @@ struct md_item
     bool info = false;             /* an action row that only tells something: no chevron */
     bool greyed = false;           /* shown, not changeable now (help says why) */
 };
-static const char *const MD_GEN_NAMES[3] = {"MOTION", "LSFG", "FSR3"};
+static const char *const MD_GEN_NAMES[3] = {"运动矢量", "LSFG", "FSR3"};
 static const md_item MD_IT[IT_COUNT] = {
-    {"★", "Preset", 0, {}, ""}, /* values and help from md_state: the built-in presets and the players' own */
-    {"⚡", "Mode", 5, {"40→120", "60→120", "30→60", "UNLOCKED", "OFF", "OTHER"}, ""}, /* help: MD_MODE_HELP */
-    {"✦", "Generator", G6_FSR3 ? 3 : 2, {"MOTION", "LSFG", "FSR3"}, ""},  /* help: MD_GEN_HELP */
-    {"◈", "Sharpness", 4, {"OFF", "LOW", "MED", "HIGH"},
-     "FidelityFX RCAS sharpening on real & generated frames.\nSkips HUD elements. Applies at once (SDR + HDR)."},
-    {"☀", "Color & contrast", 4, {"OFF", "SUBTLE", "VIVID", "CINEMA"},
-     "Vibrance & highlight-safe contrast in the RCAS pass.\nApplies at once (SDR + HDR; free when RCAS is on)."},
-    {"☰", "Tuning", 0, {}, "The HUD, Anti-Lag, scene changes, character guard, LSFG\nsettings - and saving your own preset."},
-    {"⚙", "Game patches", 0, {}, "Overlay, blur, shadows, intro, weather, view, auto-launch\nand your own XML patches: no PS Patch System needed."},
-    {"▣", "HUD", 3, {"DETECT", "ALWAYS", "SOFT", "OTHER"}, ""}, /* help: MD_HUD_HELP */
-    {"▦", "UI masks", 3, {"ON", "OFF", "SHOW"},
-     "ON: the game’s own UI layer keeps all HUD and subtitles\nsharp. OFF: the HUD setting above. SHOW tints it."},
-    {"✂", "Scene changes", 2, {"REAL", "BLEND", "MIXED"},
-     "Menus, pauses and camera cuts: REAL shows the real\nframe, BLEND generates frames across them anyway."},
-    {"◉", "Character guard", 2, {"ON", "OFF"},
-     "The player from the real frame inside their outline:\nno ghosting around them. MOTION (SDR) and LSFG."},
-    {"≋", "LSFG flow scale", 4, {"AUTO", "50%", "75%", "100%"},
-     "LSFG’s optical-flow resolution: lower is faster.\nApplies at the next launch."},
-    {"☀", "LSFG in HDR", 2, {"OFF", "ON"}, "Lets LSFG run with HDR output.\nExperimental: tested on a base PS5 only."},
-    {"✚", "Save as preset", 0, {}, ""}, /* help from md_state */
-    {"▤", "Overlay", 4, {"OFF", "STATS", "GAME FPS", "BOTH"},
-     "STATS: fps, temperatures, clocks, fan, APU watts (at once).\nGAME FPS: the game’s own counter (next launch)."},
-    {"≈", "Motion blur", 2, {"ON", "OFF"}, "OFF: no blur smearing the generated frames.\nApplies at the next launch."},
-    {"⇥", "Skip intro logos", 2, {"OFF", "ON"},
-     "Skips the logo movie at startup (ZiZc3’s patch).\nApplies at the next launch."},
-    {"☀", "Dynamic weather", 2, {"OFF", "ON"},
-     "Rain, clouds & storms instead of always sunny.\nHSgod’s fix (experimental). At the next launch."},
-    {"▦", "Launch res.", 4, {"QUALITY 1440P", "BALANCED 1260P", "FAST 1188P", "PERF 1116P"},
-     "The game’s launch render resolution, upscaled to 4K:\nlower is faster (GPU headroom). At the next launch."},
-    {"⚡", "Auto-launch", 2, {"ON", "OFF"},
-     "With the auto-launcher ELF. OFF: launches run without\nframe generation until it is started again."},
-    {"◈", "Your XML patches", 0, {},
-     "Your own patches in the PS Patch System's XML format,\nfrom /data/ps5-fg/patches/ or its xml_prospero folder."},
-    {"▦", "Output", 2, {"1440P", "4K"}, ""}, /* help: MD_OUT_HELP */
-    {"◷", "Render resolution", 3, {"1440P", "1080P", "720P"}, /* from the launch render down (md_page_set) */
-     "Below the output, the game’s TAA upscales: more fps, a\nsofter picture. Applies at once (a short hitch)."},
-    {"▦", "Upscaling", 0, {}, "The game’s upscaler, its output (1440p / 4K) and the\nresolution it renders at."},
-    {"✦", "Upscaler", MD_UPS_PICK, {}, ""}, /* values and help: MD_UPS_NAMES / MD_UPS_HELP (md_page_set) */
-    {"⚡", "Anti-Lag", 2, {"OFF", "ON"},
-     "Paces controller input just before GPU/frame deadlines\n(-11 to -20 ms latency, no FPS drop). Applies at once."},
-    {"✦", "Upscaler", 4, {"PSSR 35%", "PSSR 50%", "GAME TAA", "PSSR NATIVE"}, /* a Pro's Upscaler row (md_build_pages) */
-     "PSSR 35%: fastest. 50%: sharper. NATIVE: the game’s own\nsize, heaviest. GAME TAA: no foliage dots. Next launch."},
-    {"↻", "Keep after restart", 2, {"OFF", "ON"},
-     "ON: these picks come back each launch (one short hitch\nonce loaded)."},
-    {"◈", "Texture detail", 2, {"OFF", "AUTO"},
-     "The game’s own texture LOD bias. AUTO: textures as\nsharp as the render size allows. Applies at once."},
-    {"◉", "Field of view", 5, {"OFF", "110 %", "120 %", "130 %", "140 %"},
-     "Wider third-person view (ZiZc3’s VI-Patch FOV);\nfirst person as shipped. Applies at the next launch."},
-    {"☀", "Story Mode Weather Fix", 2, {"OFF", "ON"},
-     "The season follows the story chapter, not winter all\ngame (VI-Patch’s fix). Next launch; Dynamic weather off."},
-    {"▤", "Lighter shadows", 3, {"AUTO", "ON", "OFF"},
-     "Simpler shadows & fog: GPU time for frame generation.\nAUTO: on for a base PS5, off on a Pro. Next launch."},
-    {"◷", "Frame timing", 2, {"EARLY", "LATE"},
-     "EARLY: one frame less lag. LATE: a frame of buffer that\nsmooths dips. MOTION and FSR3. Applies at once."},
-    {"▤", "Frame time graph", 2, {"OFF", "ON"},
-     "The time between frames on screen, live, in the stats\noverlay’s place. A spike is a stutter. Applies at once."},
-    {"◈", "Graphics", 2, {"PS5", "PS5 PRO"}, ""}, /* help: MD_PROGFX_HELP (md_page_set) */
+    {"★", "预设", 0, {}, ""}, /* values and help from md_state: the built-in presets and the players' own */
+    {"⚡", "模式", 5, {"40→120", "60→120", "30→60", "解锁", "关闭", "其他"}, ""}, /* help: MD_MODE_HELP */
+    {"✦", "生成器", G6_FSR3 ? 3 : 2, {"运动矢量", "LSFG", "FSR3"}, ""},  /* help: MD_GEN_HELP */
+    {"◈", "锐度", 4, {"关闭", "低", "中", "高"},
+     "FidelityFX RCAS 对真实帧和生成帧锐化。\n跳过 HUD 元素，立即生效（SDR + HDR）。"},
+    {"☀", "色彩与对比度", 4, {"关闭", "淡雅", "鲜艳", "电影"},
+     "在 RCAS 通道中提升鲜艳度与安全高光对比。\n立即生效（SDR + HDR；开启锐度时免费）。"},
+    {"☰", "调校", 0, {}, "HUD、抗延迟、场景切换、角色保护、LSFG 设置\n——以及保存你自己的预设。"},
+    {"⚙", "游戏补丁", 0, {}, "叠加显示、模糊、阴影、开场、天气、视野、自动启动\n以及你自己的 XML 补丁：无需 PS Patch System。"},
+    {"▣", "HUD", 3, {"检测", "始终", "柔和", "其他"}, ""}, /* help: MD_HUD_HELP */
+    {"▦", "界面遮罩", 3, {"开启", "关闭", "显示"},
+     "开启：游戏自身 UI 层保持 HUD 和字幕清晰。\n关闭：使用上方的 HUD 设置。显示：为其着色。"},
+    {"✂", "场景切换", 2, {"真实", "混合", "混合"},
+     "菜单、暂停和镜头切换：真实显示真实帧，\n混合则照样跨它们生成帧。"},
+    {"◉", "角色保护", 2, {"开启", "关闭"},
+     "角色从真实帧中按轮廓取出，周围不残影。\n适用于运动矢量（SDR）和 LSFG。"},
+    {"≋", "LSFG 光流比例", 4, {"自动", "50%", "75%", "100%"},
+     "LSFG 光流分辨率：越低越快。\n下次启动生效。"},
+    {"☀", "LSFG 在 HDR 下", 2, {"关闭", "开启"}, "允许 LSFG 在 HDR 输出下运行。\n实验性：仅在基础版 PS5 上测试过。"},
+    {"✚", "保存为预设", 0, {}, ""}, /* help from md_state */
+    {"▤", "叠加显示", 4, {"关闭", "统计", "游戏帧率", "全部"},
+     "统计：帧率、温度、频率、风扇、APU 功耗（立即生效）。\n游戏帧率：游戏自带计数器（下次启动）。"},
+    {"≈", "动态模糊", 2, {"开启", "关闭"}, "关闭：动态模糊不会拖脏生成帧。\n下次启动生效。"},
+    {"⇥", "跳过开场 Logo", 2, {"关闭", "开启"},
+     "跳过启动时的 Logo 动画（ZiZc3 补丁）。\n下次启动生效。"},
+    {"☀", "动态天气", 2, {"关闭", "开启"},
+     "雨、云和风暴取代永远晴天。\nHSgod 的修复（实验性），下次启动生效。"},
+    {"▦", "启动分辨率", 4, {"画质 1440P", "均衡 1260P", "快速 1188P", "性能 1116P"},
+     "游戏启动时的渲染分辨率，放大到 4K：\n越低越快（GPU 余量越大）。下次启动生效。"},
+    {"⚡", "自动启动", 2, {"开启", "关闭"},
+     "配合自动启动器 ELF。关闭：在游戏再次启动前，\n本次启动不使用帧生成。"},
+    {"◈", "你的 XML 补丁", 0, {},
+     "你自己的补丁，使用 PS Patch System 的 XML 格式，\n放在 /data/ps5-fg/patches/ 或其 xml_prospero 文件夹。"},
+    {"▦", "输出", 2, {"1440P", "4K"}, ""}, /* help: MD_OUT_HELP */
+    {"◷", "渲染分辨率", 3, {"1440P", "1080P", "720P"}, /* from the launch render down (md_page_set) */
+     "低于输出分辨率时由游戏 TAA 放大：帧数更高，\n画面稍软。立即生效（会短暂卡顿）。"},
+    {"▦", "画面放大", 0, {}, "游戏放大器、输出（1440p / 4K）\n以及渲染分辨率。"},
+    {"✦", "放大器", MD_UPS_PICK, {}, ""}, /* values and help: MD_UPS_NAMES / MD_UPS_HELP (md_page_set) */
+    {"⚡", "抗延迟", 2, {"关闭", "开启"},
+     "在 GPU/帧截止前调整手柄输入\n（延迟 -11 至 -20 毫秒，不掉帧）。立即生效。"},
+    {"✦", "放大器", 4, {"PSSR 35%", "PSSR 50%", "GAME TAA", "PSSR NATIVE"}, /* a Pro's Upscaler row (md_build_pages) */
+     "PSSR 35% 最快，50% 更清晰，原生使用游戏自身尺寸、\n最耗性能；游戏 TAA 无树叶噪点。下次启动生效。"},
+    {"↻", "重启后保留", 2, {"关闭", "开启"},
+     "开启：这些选项每次启动都会恢复\n（加载后短暂卡顿一次）。"},
+    {"◈", "纹理细节", 2, {"关闭", "自动"},
+     "游戏自身纹理 LOD 偏移。自动：在渲染尺寸允许范围内\n尽可能清晰。立即生效。"},
+    {"◉", "视野", 5, {"关闭", "110 %", "120 %", "130 %", "140 %"},
+     "更宽的第三人称视野（ZiZc3 的 VI-Patch FOV）；\n第一人称保持原样。下次启动生效。"},
+    {"☀", "剧情模式天气修复", 2, {"关闭", "开启"},
+     "季节随剧情章节变化，不再全篇冬季\n（VI-Patch 修复）。下次启动生效；需关闭动态天气。"},
+    {"▤", "轻量阴影", 3, {"自动", "开启", "关闭"},
+     "简化阴影与雾：为帧生成省出 GPU 时间。\n自动：基础版 PS5 开启，Pro 关闭。下次启动生效。"},
+    {"◷", "帧时序", 2, {"提前", "延后"},
+     "提前：延迟少一帧。延后：多一帧缓冲，\n使掉帧更平滑。适用于运动矢量和 FSR3。立即生效。"},
+    {"▤", "帧时间曲线", 2, {"关闭", "开启"},
+     "屏幕上两帧之间的时间，实时显示在统计层位置。\n尖峰即卡顿。立即生效。"},
+    {"◈", "画质", 2, {"PS5", "PS5 Pro"}, ""}, /* help: MD_PROGFX_HELP (md_page_set) */
 };
 /* the Graphics row (a Pro): [the value], with PSSR / with GAME TAA (V0.10 TEST 5I, owner: "we should also allow pro
  * graphics when on taa": the TAA patch without the PS5 preset's 22 places, native/one/patches.inc gp_pro_taa_skip) */
 static const char *const MD_PROGFX_HELP[2] = {
-    "The base PS5’s graphics settings with PSSR: the GPU\ntime frame generation needs at 40. Next launch.",
-    "The Pro’s own graphics settings (ray-traced shadows)\nwith PSSR: heavier, may dip below 40. Next launch."};
+    "基础版 PS5 画质设置 + PSSR：为 40 帧帧生成\n腾出 GPU 时间。下次启动生效。",
+    "Pro 自身画质设置（光追阴影）+ PSSR：\n负载更高，可能低于 40 帧。下次启动生效。"};
 static const char *const MD_PROGFX_TAA_HELP[2] = {
-    "The base PS5’s graphics settings with GAME TAA: the\nGPU time frame generation needs at 40. Next launch.",
-    "The Pro’s own graphics settings (ray-traced shadows)\nwith GAME TAA: heavier, may dip below 40. Next launch."};
+    "基础版 PS5 画质设置 + 游戏 TAA：为 40 帧帧生成\n腾出 GPU 时间。下次启动生效。",
+    "Pro 自身画质设置（光追阴影）+ 游戏 TAA：\n负载更高，可能低于 40 帧。下次启动生效。"};
 /* the Render resolution row's values, the highest first: the row starts at the one the game launched with */
 static const char *const MD_RENDER_VALS[3] = {"1440P", "1080P", "720P"};
 /* the help of the rows whose values differ most: one a value */
 static const char *const MD_MODE_HELP[6] = {
-    "40 real fps, 2 generated after each: 120 Hz output.\nA 120 Hz screen. Applies at once.",
-    "60 real fps, 1 generated after each: 120 Hz output. A\n120 Hz screen; dips in busy places. Applies at once.",
-    "30 real fps, 1 generated after each: 60 on screen.\nAt once on a 120 Hz output; else at the next launch.",
-    "No 30 fps cap and no frame generation: real frames\nonly, as fast as the game runs. Applies at once.",
-    "No frame generation: the game’s own 30 fps, real\nframes only. The frame rate: at the next launch.",
-    "Your /data switches make a mix no mode stands for.\nLeft / right picks a mode."};
+    "40 真实帧，每帧后生成 2 帧：120 Hz 输出。\n需要 120 Hz 屏幕。立即生效。",
+    "60 真实帧，每帧后生成 1 帧：120 Hz 输出。\n需要 120 Hz 屏幕；繁忙场景会掉帧。立即生效。",
+    "30 真实帧，每帧后生成 1 帧：屏幕 60 帧。\n120 Hz 输出时立即生效，否则下次启动生效。",
+    "不锁 30 帧、不生成帧：只有真实帧，\n游戏跑多快就多快。立即生效。",
+    "不生成帧：游戏自身 30 帧，只有真实帧。\n帧率设置下次启动生效。",
+    "你的 /data 开关组合成了某个模式无法表示的配置。\n左右键选择一个模式。"};
 static const char *const MD_GEN_HELP[3] = {
-    "The game’s own motion vectors: the sharpest picture.\nThe character guard (Tuning) keeps the player clean.",
-    "Lossless Scaling’s frame generation: the cleanest HUD\nand menus. Its flow scale (Tuning) sets its cost.",
-    "AMD FidelityFX FSR 3.1 frame generation: sharp, and\nnative in HDR."};
+    "使用游戏自身的运动矢量：画面最清晰。\n角色保护（调校）让主角保持干净。",
+    "Lossless Scaling 的帧生成：HUD 和菜单最干净。\n光流比例（调校）决定其开销。",
+    "AMD FidelityFX FSR 3.1 帧生成：清晰，\n且在 HDR 下原生运行。"};
 static const char *const MD_HUD_HELP[4] = {
-    "The minimap and HUD from the real frame while they\nare seen, their rectangles kept sharp.",
-    "The minimap and HUD boxes always from the real frame.\nBest in HDR, where seeing them is harder.",
-    "As DETECT, but the HUD rectangles are generated with\nthe rest instead of taken from the real frame.",
-    "ALWAYS with generated HUD rectangles (set in /data).\nLeft / right picks one of the three."};
+    "小地图和 HUD 在可见时取自真实帧，\n其矩形区域保持清晰。",
+    "小地图和 HUD 区域始终取自真实帧。\nHDR 下效果最好，因为那时更难看清。",
+    "同检测，但 HUD 矩形与其余画面一起生成，\n而不是取自真实帧。",
+    "始终 + 生成 HUD 矩形（在 /data 中设置）。\n左右键在三者中选择。"};
 
 /* the Output row's help: [the value][the output the game runs at now: as chosen, or the other one]; live, through the
  * game's reset (upscale_live.inc) */
 static const char *const MD_OUT_HELP[2][2] = {
-    {"The game’s own 2560x1440, at the render size below.\nApplies at once (the game resets: a short hitch).",
-     "Back to 1440p at the game’s next reset (a moment).\nStays at 4K if the game cannot reset now."},
-    {"The game’s TAA upscales to 3840x2160 from 1080p or\n720p below. Applies at once. Costs GPU time.",
-     "4K at the game’s next reset (a moment). The render\ngoes to 1080p. Costs GPU time."}};
+    {"游戏自身 2560x1440，渲染尺寸见下方。\n立即生效（游戏会重置：短暂卡顿）。",
+     "游戏下次重置时回到 1440p（片刻）。\n若当前无法重置则保持 4K。"},
+    {"游戏 TAA 从下方 1080p 或 720p 放大到 3840x2160。\n立即生效，消耗 GPU 时间。",
+     "游戏下次重置时切到 4K（片刻），渲染降至 1080p。\n消耗 GPU 时间。"}};
 /* the Output row greyed: Upscaler OFF */
 static const char *const MD_OUT_OFF_HELP =
-    "The game’s own 1440p, no upscaling.\nPick GAME TAA for 4K.";
+    "游戏自身 1440p，不放大。\n选择游戏 TAA 可获得 4K。";
 /* ... the game did not launch at its own 1440p (a launch size set by hand), or its upscaler is not hooked */
 static const char *const MD_OUT_NOLIVE_HELP =
-    "4K output needs the game’s own 1440p launch:\nrestart the game (the menu set it back to 1440p).";
+    "4K 输出需要游戏以自身 1440p 启动：\n重启游戏（菜单已将其设回 1440p）。";
 /* ... PSSR runs */
-static const char *const MD_OUT_PSSR_HELP = "PSSR upscales to the game’s own output.\nShown only.";
+static const char *const MD_OUT_PSSR_HELP = "PSSR 放大到游戏自身输出。\n仅显示。";
 
 /* what the pages are built from */
 struct md_state
@@ -415,7 +415,7 @@ static void md_page_set(int page, const int *ids, int n, const md_state &s)
     g_md_rcount[page] = n < MD_MAX_ITEMS ? n : MD_MAX_ITEMS;
 }
 /* the four pages from the values: rows that do not apply now are left out (the character guard runs with MOTION and
- * LSFG in SDR, LSFG's rows show with LSFG, "LSFG in HDR" in HDR only) */
+ * LSFG in SDR, LSFG's rows show with LSFG, "LSFG 在 HDR 下" in HDR only) */
 static void md_build_pages(const md_state &s)
 {
     static const int MAIN[] = {IT_PRESET, IT_MODE, IT_GEN, IT_RCAS, IT_COLOR, IT_TUNING, IT_UPSCALE, IT_PATCHES};
@@ -487,8 +487,8 @@ struct md_view
  * /data/ps5-fg/switches/menu-style-<slug> (none: MD_THEME_DEFAULT; menu.inc) */
 #define MD_THEMES 11
 #define MD_THEME_DEFAULT 1 /* REFINED: a new install's style (owner, 2026-12-06) */
-static const char *const MD_THEME_NAMES[MD_THEMES] = {"CLASSIC", "REFINED", "TILES",    "NEON MAX", "SUNSET", "CYBER",
-                                                      "CLEAN",   "LUXE",    "TERMINAL", "AURORA",   "RACING"};
+static const char *const MD_THEME_NAMES[MD_THEMES] = {"经典", "精致", "磁贴",    "霓虹极限", "日落", "赛博",
+                                                      "简洁",   "奢华",    "终端", "极光",   "竞速"};
 static const char *const MD_THEME_SLUGS[MD_THEMES] = {"classic", "refined", "tiles",    "neon-max", "sunset", "cyber",
                                                       "clean",   "luxe",    "terminal", "aurora",   "racing"};
 static inline const md_item *md_page_items(int page, int *count)
@@ -900,11 +900,11 @@ static void md_render_classic(uint16_t *cv, const md_view &v)
     const float L = MD_L;
     md_text(cv, MF_TITLE, L, MD_INSET + 34, "PS5-MVFG", MD_WHITE, 3.f, MD_TITLE_GRAD);
     md_text(cv, MF_SUB, L + 2, MD_INSET + 136,
-            v.page == 4   ? "UPSCALING"
-            : v.page == 3 ? "YOUR XML PATCHES"
-            : v.page == 2 ? "GAME PATCHES"
-            : v.page == 1 ? "TUNING"
-                          : "FRAME GEN  ·  " MD_VERSION,
+            v.page == 4   ? "画面放大"
+            : v.page == 3 ? "你的 XML 补丁"
+            : v.page == 2 ? "游戏补丁"
+            : v.page == 1 ? "调校"
+                          : "帧生成  ·  " MD_VERSION,
             MD_MAG, 7.f);
     const int sx = MD_W - MD_INSET - 150, sy = MD_INSET + 26;
     md_image(cv, g_mf_glow, sx, sy, MD_MAG, 0.9f);
@@ -917,17 +917,17 @@ static void md_render_classic(uint16_t *cv, const md_view &v)
         float x = L;
         md_dot(cv, x + 8, y + 15, MD_CYAN, 7);
         if (v.real_fps >= 0)
-            snprintf(s, sizeof(s), "%d REAL", v.real_fps);
+            snprintf(s, sizeof(s), "%d 真实帧", v.real_fps);
         else
-            snprintf(s, sizeof(s), "-- REAL");
+            snprintf(s, sizeof(s), "-- 真实帧");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{200, 230, 245}, 2.f) + 44.f;
         md_dot(cv, x + 8, y + 15, MD_MAG, 7);
         if (v.gen_fps >= 0)
-            snprintf(s, sizeof(s), "%d GEN", v.gen_fps);
+            snprintf(s, sizeof(s), "%d 生成帧", v.gen_fps);
         else
-            snprintf(s, sizeof(s), "-- GEN");
+            snprintf(s, sizeof(s), "-- 生成帧");
         x = md_text(cv, MF_STAT, x + 26, y, s, md_rgb{245, 205, 235}, 2.f) + 56.f;
-        md_text(cv, MF_STAT, x, y, v.hdr ? "HDR 10-BIT" : "SDR 8-BIT", md_rgb{150, 158, 190}, 2.f);
+        md_text(cv, MF_STAT, x, y, v.hdr ? "HDR 10 位" : "SDR 8 位", md_rgb{150, 158, 190}, 2.f);
     }
     md_hline(cv, MD_INSET + 252, 1.2f, L - 10, MD_W - L + 10, MD_WHITE, 0.7f, true);
 
@@ -971,13 +971,13 @@ static void md_render_classic(uint16_t *cv, const md_view &v)
         if (vi < 0 || (vi >= it.nvals && !shown_only))
             vi = 0;
         const char *s = it.vals[vi] ? it.vals[vi] : "";
-        const bool on = !shown_only && !it.greyed && strcmp(s, "OFF") != 0 && strcmp(s, "UNAVAILABLE") != 0;
+        const bool on = !shown_only && !it.greyed && strcmp(s, "关闭") != 0 && strcmp(s, "不可用") != 0;
         const md_rgb col = on ? MD_CYAN : md_rgb{138, 144, 168};
         const float tw = md_text_w(MF_PILL, s, 2.f);
         float pw = (float)(int)(tw + 70.f + (sel ? 36.f : 0.f));
         if (pw < 150.f)
             pw = 150.f;
-        /* a long name stays whole on its selected row (V0.10 TEST 2: "Story Mode Weather Fix"): the regular face in place
+        /* a long name stays whole on its selected row (V0.10 TEST 2: "剧情模式天气修复"): the regular face in place
          * of the bold one, and the selected pill only as wide as its knob and value need. Rows that fit are as before. */
         int lfw = lf;
         if (sel && md_text_w(lf, label, 0.f) > rx_end - pw - 20.f - lx)
@@ -1017,11 +1017,11 @@ static void md_render_classic(uint16_t *cv, const md_view &v)
     }
     const float yf = MD_H - MD_INSET - 62;
     const md_rgb FOOT = {125, 132, 163};
-    const float xl = L + md_text_w(MF_FOOT, "MENU BY", 4.f) + 18.f;
-    md_text(cv, MF_FOOT, L, yf, "MENU BY", FOOT, 4.f);
+    const float xl = L + md_text_w(MF_FOOT, "菜单制作", 4.f) + 18.f;
+    md_text(cv, MF_FOOT, L, yf, "菜单制作", FOOT, 4.f);
     md_image(cv, g_mf_xlogo, (int)(xl + 0.5f), (int)yf + 3, md_rgb{200, 206, 225}, 1.f);
     md_text(cv, MF_FOOT, xl + MF_XLOGO_BOX + 14, yf, "@SWORD_PDF", md_rgb{190, 196, 220}, 3.f);
-    const char *hint = v.page ? "○  BACK" : "○  CLOSE";
+    const char *hint = v.page ? "○  返回" : "○  关闭";
     const float hw_ = md_text_w(MF_FOOT, hint, 2.f) + 36.f;
     md_capsule(cv, MD_W - L - hw_ / 2.f + 6.f, yf + 14.f, hw_ / 2.f, 22.f, 22.f, FOOT, 0.f, 1.f, 0.f, 0.8f, 0.8f);
     md_text(cv, MF_FOOT, MD_W - L - hw_ + 24.f, yf, hint, md_rgb{160, 168, 196}, 2.f);
@@ -1087,7 +1087,7 @@ struct md_stats_view
     int lag_ms = -1;         /* a real frame done on the GPU -> its flip into VideoOut, the last second's average */
     int shown_ms = -1;       /* ... -> it shown (VideoOut's flip status); < 0: not known */
     /* the status banner (2026-12-03): one or two lines above the readings, in capitals (MF_STAT has no small
-     * letters) - "FRAME GEN STARTING", "APPLYING RESOLUTION"... nullptr: none. rows: the readings are drawn too. */
+     * letters) - "帧生成启动中", "正在应用分辨率"... nullptr: none. rows: the readings are drawn too. */
     const char *note1 = nullptr, *note2 = nullptr;
     bool rows = true;
     bool right = false; /* the banner's lines against the picture's right edge (the banner alone, top right) */
@@ -1179,13 +1179,13 @@ static void md_ft_graph(uint16_t *cv, const md_stats_view &v, float x0, float y,
     /* MAX 17 MS   SPIKES 3 (whole ms: 8 / 17 / 25 / 33 at 120 Hz) */
     char s[32];
     const float ty = (float)MS_H - line;
-    float x = md_stext(cv, x0, ty, "MAX", LABEL) + 9.f;
+    float x = md_stext(cv, x0, ty, "最大", LABEL) + 9.f;
     if (n)
-        snprintf(s, sizeof(s), "%d MS", (maxv + 50) / 100);
+        snprintf(s, sizeof(s), "%d 毫秒", (maxv + 50) / 100);
     else
         snprintf(s, sizeof(s), "--");
     x = md_stext(cv, x, ty, s, n && (float)maxv / 100.f > usual * 1.5f ? RED : n ? VAL : LABEL) + 24.f;
-    x = md_stext(cv, x, ty, "SPIKES", LABEL) + 9.f;
+    x = md_stext(cv, x, ty, "尖峰", LABEL) + 9.f;
     md_num(s, sizeof(s), n ? spikes : -1, "");
     md_stext(cv, x, ty, s, spikes ? RED : n ? VAL : LABEL);
 }
@@ -1215,10 +1215,10 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     /* 40 REAL   120 TOTAL */
     md_num(s, sizeof(s), v.real_fps, "");
     float x = md_stext(cv, x0, y, s, VAL) + gap;
-    x = md_stext(cv, x, y, "REAL", LABEL) + 3.f * gap;
+    x = md_stext(cv, x, y, "真实", LABEL) + 3.f * gap;
     md_num(s, sizeof(s), v.total_fps, "");
     x = md_stext(cv, x, y, s, VAL) + gap;
-    md_stext(cv, x, y, "TOTAL", LABEL);
+    md_stext(cv, x, y, "总计", LABEL);
     if (v.ft) /* the frame time graph in place of the readings */
     {
         md_ft_graph(cv, v, x0, y + line + 4.f, line);
@@ -1242,7 +1242,7 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     md_stext(cv, c2, y, s, VAL);
     /* FAN 38% */
     y += line;
-    md_stext(cv, x0, y, "FAN", LABEL);
+    md_stext(cv, x0, y, "风扇", LABEL);
     md_num(s, sizeof(s), v.fan_pct, "%");
     md_stext(cv, c1, y, s, v.fan_pct < 0 ? LABEL : md_level_col(v.fan_pct, 70, 90));
     /* APU 212 W (sceKernelGetSocPowerConsumption: its 8 lanes in mW, summed as PrefBar does, which calls it the SoC /
@@ -1257,15 +1257,15 @@ static void md_render_stats(uint16_t *cv, const md_stats_view &v)
     y += line;
     if (y + line <= (float)MS_H)
     {
-        md_stext(cv, x0, y, "LAG", LABEL);
-        md_num(s, sizeof(s), v.lag_ms, " MS");
+        md_stext(cv, x0, y, "延迟", LABEL);
+        md_num(s, sizeof(s), v.lag_ms, " 毫秒");
         md_stext(cv, c1, y, s, v.lag_ms < 0 ? LABEL : VAL);
     }
     y += line;
     if (y + line <= (float)MS_H)
     {
-        md_stext(cv, x0, y, "DISP", LABEL);
-        md_num(s, sizeof(s), v.shown_ms, " MS");
+        md_stext(cv, x0, y, "显示", LABEL);
+        md_num(s, sizeof(s), v.shown_ms, " 毫秒");
         md_stext(cv, c1, y, s, v.shown_ms < 0 ? LABEL : VAL);
     }
 }

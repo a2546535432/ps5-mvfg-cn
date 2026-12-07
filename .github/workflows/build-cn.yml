@@ -1,0 +1,56 @@
+name: build Chinese ELF
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 clang++-18 lld-18 llvm-18 llvm-18-dev \
+            glslang-tools spirv-tools unzip zlib1g-dev
+          sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+          sudo ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++
+          sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld
+          sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy
+          sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
+          sudo ln -sf /usr/bin/llvm-config-18 /usr/local/bin/llvm-config
+          clang --version | head -1
+          glslangValidator --version | head -1
+
+      - name: Fetch PS5SX2 and SDKs
+        run: |
+          git clone --depth 1 https://github.com/Swordpdf/PS5SX2.git toolchain/PS5SX2
+          bash toolchain/setup.sh
+
+      - name: Build module and loader
+        env:
+          PS5SX2: ${{ github.workspace }}/toolchain/PS5SX2
+        run: bash toolchain/build-all.sh 2>&1 | tee build-all.log
+
+      - name: Build auto-launcher with the Chinese payload
+        run: |
+          export PS5_PAYLOAD_SDK="$GITHUB_WORKSPACE/toolchain/ps5-payload-sdk"
+          export LLVM_BIN=/usr/local/bin
+          export PATH=/usr/local/bin:$PATH
+          PAYLOAD=native/one/ps5-fg-tester.elf OUT=ps5-fg-auto-cn.elf bash native/auto/build.sh
+
+      - name: Upload ELFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvfg-cn-elf
+          path: |
+            native/auto/ps5-fg-auto-cn.elf
+            native/one/ps5-fg-tester.elf
+          if-no-files-found: error

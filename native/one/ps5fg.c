@@ -723,13 +723,13 @@ int main(void) {
         if (!(fw & 0xffff0000u)) {
             out("The firmware version could not be read (%#x), so nothing was written into the game. Please report it "
                 "with this file.\nps5-fg: done\n", fw);
-            snprintf(msg, sizeof(msg), "Frame generation: the firmware version could not be read.\nNothing was changed.");
+            snprintf(msg, sizeof(msg), "帧生成：无法读取固件版本。\n未做任何更改。");
         } else {
             out("This build refuses untested firmware (%#x has no row in fw_profiles.h). Nothing was written into the "
                 "game. To help add it, run fwprobe.elf twice and post both /data/ps5-fg/logs/ps5-fwprobe-*.txt files (README, \"To "
                 "add one\").\nps5-fg: done\n", fw);
-            snprintf(msg, sizeof(msg), "Frame generation: firmware %x.%02x is not supported by this build.\nNothing was "
-                     "changed.", (fw >> 24) & 0xff, (fw >> 16) & 0xff);
+            snprintf(msg, sizeof(msg), "帧生成：此版本不支持固件 %x.%02x。\n"
+                     "未做任何更改。", (fw >> 24) & 0xff, (fw >> 16) & 0xff);
         }
         notify(msg);
         return 1;
@@ -790,7 +790,7 @@ int main(void) {
             out("a debugger payload is running (port %d taken, ps5debug): frame generation loads %d s after the world, so "
                 "a tool that writes into the game when the world appears has finished first (/data/ps5-fg/switches/nodbgwait: "
                 "load at once)\n", DBG_PORT, DBG_WAIT_S);
-            step("Frame generation loads in 25 seconds\n(a debugger payload is running). Keep playing.");
+            step("帧生成将在 25 秒后加载\n（检测到调试器 payload）。请继续游戏。");
             for (int i = 0; i < DBG_WAIT_S * 40; i++) {
                 sleep_ms(25);
                 poll_alloc_log(pid, base);
@@ -807,7 +807,7 @@ int main(void) {
         }
     }
     watch_registrations(pid, base, "before the module load");
-    step("Frame generation is loading.\nIt takes up to a minute. Keep playing, do not close the game.");
+    step("帧生成正在加载。\n最多需要一分钟，请继续游戏，不要关闭。");
     const int r = m3b3c_main();
     watch_registrations(pid, base, "during the module load");
     /* the loader's verdict, in words (its own lines above are marked "module:") */

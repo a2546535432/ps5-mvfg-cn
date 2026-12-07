@@ -167,6 +167,16 @@ static int file_has(const char *path, const char *needle) {
 /* why the payload stopped before the launch, for the notification (owner, 2026-12-06: "could not arm. See ..." said
  * nothing): its last "why: " line (one/ps5fg.c why()), else - a payload from before that line existed - the line right
  * before its "ps5-fg: done", which is where every stop writes what happened. Empty when neither is there. */
+static const char *cn_reason(const char *s) {
+    if (!strcmp(s, "no Lossless.dll in /data/ps5-lsfg - copy your own (Lossless Scaling 3.2.2.0) there over FTP")) return "/data/ps5-lsfg 中没有 Lossless.dll，请通过 FTP 放入你自己的（Lossless Scaling 3.2.2.0）";
+    if (!strcmp(s, "the Lossless.dll in /data/ps5-lsfg is not Lossless Scaling 3.2.2.0's - replace it with that version")) return "/data/ps5-lsfg 中的 Lossless.dll 不是 3.2.2.0 版本，请替换";
+    if (!strcmp(s, "the game was already running - close it, send this again, then launch it")) return "游戏已经在运行，请先关闭，再发送一次，然后启动游戏";
+    if (!strcmp(s, "another frame generation payload is already waiting for the launch")) return "另一个帧生成 payload 已在等待游戏启动";
+    if (!strcmp(s, "the game check refused this copy of the game (another version, or its code area is in use)")) return "游戏校验未通过（版本不同，或代码区正被占用）";
+    if (!strcmp(s, "the launch hook did not complete - close the game and send this again")) return "启动挂钩未完成，请关闭游戏后重新发送";
+    return s;
+}
+
 static void loader_reason(char *res, size_t cap) {
     static char buf[65536];
     res[0] = 0;
@@ -191,6 +201,11 @@ static void loader_reason(char *res, size_t cap) {
         n--; /* the notification adds its own full stop */
     memcpy(res, w, n);
     res[n] = 0;
+    if (res[0]) { /* Chinese notification; the log itself stays English */
+        static char cn[512];
+        snprintf(cn, sizeof(cn), "%s", cn_reason(res));
+        snprintf(res, cap, "%s", cn);
+    }
 }
 /* real frames the module handled so far ("flips=N" starts the run log's first line); -1 = not there yet */
 static long run_flips(void) {
@@ -354,9 +369,9 @@ int main(void) {
     printf("ps5-fg-auto: resident. Launch the game whenever you like; frame generation comes on by itself.\n"
            "Log: %s\n", LOG_PATH);
     fflush(stdout);
-    notify(was_off ? "Frame generation: automatic mode on (Auto-launch was OFF - on again).\nLaunch the game whenever "
-                     "you like."
-                   : "Frame generation: automatic mode on.\nLaunch the game whenever you like.");
+    notify(was_off ? "帧生成：自动模式已开启（此前自动启动为关，现已重新开启）。\n"
+                     "随时可以启动游戏。"
+                   : "帧生成：自动模式已开启。\n随时可以启动游戏。");
     for (unsigned cycle = 1;; cycle++) {
         if (find_game() > 0) {
             logf_("cycle %u: the game is running - waiting for it to close (frame generation arms with the game closed)\n",
@@ -371,7 +386,7 @@ int main(void) {
             pid_t pid = 0;
             while ((pid = find_game()) <= 0)
                 nap(2);
-            notify("Frame generation: Auto-launch is OFF (menu).\nSend the auto-launcher again to turn it back on.");
+            notify("帧生成：自动启动已关闭（菜单设置）。\n重新发送自动启动器 ELF 即可再次开启。");
             while (find_game() == pid)
                 nap(2);
             continue;
@@ -380,8 +395,8 @@ int main(void) {
             (void)unlink(GUARD);
             logf_("cycle %u: the last session loaded frame generation but ended before it ran properly - this launch "
                   "runs without it, the next one tries again\n", cycle);
-            notify("Frame generation did not start properly last time.\nThis launch runs without it; the next one "
-                   "tries again.");
+            notify("上次帧生成未能正常启动。\n本次启动不使用帧生成；下一次会"
+                   "再试一次。");
             pid_t pid = 0;
             while ((pid = find_game()) <= 0)
                 nap(2);
@@ -426,10 +441,10 @@ int main(void) {
                 logf_("cycle %u: the payload stopped before the launch%s%s - see %s\n", cycle, reason[0] ? ": " : "",
                       reason, LOADER_LOG);
                 if (reason[0])
-                    snprintf(msg, sizeof(msg), "Frame generation could not arm:\n%s.\n(Full report: %s)", reason,
+                    snprintf(msg, sizeof(msg), "帧生成无法就绪：\n%s。\n（完整报告：%s）", reason,
                              LOADER_LOG);
                 else
-                    snprintf(msg, sizeof(msg), "Frame generation could not arm.\nSee %s.", LOADER_LOG);
+                    snprintf(msg, sizeof(msg), "帧生成无法就绪。\n请查看 %s。", LOADER_LOG);
                 notify(msg);
             }
             nap(1);
